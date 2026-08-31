@@ -1,0 +1,406 @@
+export const swaggerDocument = {
+  openapi: "3.0.3",
+
+  info: {
+    title: "Banking Application API",
+    version: "1.0.0",
+    description:
+      "REST API for the full-stack banking interview project.",
+  },
+
+  servers: [
+    {
+      url: "http://localhost:5000",
+      description: "Local development server",
+    },
+  ],
+
+  tags: [
+    {
+      name: "System",
+      description: "System health endpoints",
+    },
+    {
+      name: "Authentication",
+      description: "Registration, verification, and login",
+    },
+    {
+      name: "Users",
+      description: "Authenticated user operations",
+    },
+    {
+      name: "Transactions",
+      description: "Money transfers and transaction history",
+    },
+  ],
+
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
+
+    schemas: {
+      RegisterRequest: {
+        type: "object",
+        required: ["email", "password", "phone"],
+        properties: {
+          email: {
+            type: "string",
+            format: "email",
+            example: "user@example.com",
+          },
+          password: {
+            type: "string",
+            format: "password",
+            example: "TestBank123!",
+          },
+          phone: {
+            type: "string",
+            example: "+972501234567",
+          },
+        },
+      },
+
+      VerifyRequest: {
+        type: "object",
+        required: ["email", "code"],
+        properties: {
+          email: {
+            type: "string",
+            format: "email",
+            example: "user@example.com",
+          },
+          code: {
+            type: "string",
+            example: "123456",
+          },
+        },
+      },
+
+      LoginRequest: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: {
+            type: "string",
+            format: "email",
+            example: "user@example.com",
+          },
+          password: {
+            type: "string",
+            format: "password",
+            example: "TestBank123!",
+          },
+        },
+      },
+
+      TransferRequest: {
+        type: "object",
+        required: ["recipientEmail", "amount"],
+        properties: {
+          recipientEmail: {
+            type: "string",
+            format: "email",
+            example: "receiver@example.com",
+          },
+          amount: {
+            type: "integer",
+            minimum: 1,
+            example: 500,
+          },
+        },
+      },
+
+      User: {
+        type: "object",
+        properties: {
+          id: {
+            type: "string",
+            example: "66d123456789abcdef123456",
+          },
+          email: {
+            type: "string",
+            format: "email",
+          },
+          phone: {
+            type: "string",
+          },
+          balance: {
+            type: "number",
+          },
+          isVerified: {
+            type: "boolean",
+          },
+          createdAt: {
+            type: "string",
+            format: "date-time",
+          },
+        },
+      },
+
+      Error: {
+        type: "object",
+        properties: {
+          message: {
+            type: "string",
+          },
+        },
+      },
+    },
+  },
+
+  paths: {
+    "/api/health": {
+      get: {
+        tags: ["System"],
+        summary: "Check API health",
+
+        responses: {
+          "200": {
+            description: "Server is running",
+            content: {
+              "application/json": {
+                example: {
+                  status: "ok",
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+
+    "/api/auth/register": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Register a new user",
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/RegisterRequest",
+              },
+            },
+          },
+        },
+
+        responses: {
+          "201": {
+            description:
+              "Registration started and verification email sent",
+          },
+
+          "400": {
+            description: "Validation failed",
+          },
+
+          "409": {
+            description: "Email already registered",
+          },
+
+          "502": {
+            description:
+              "Verification email could not be sent",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/auth/verify": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Verify account using OTP",
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/VerifyRequest",
+              },
+            },
+          },
+        },
+
+        responses: {
+          "200": {
+            description: "Account verified",
+          },
+
+          "400": {
+            description:
+              "Invalid, expired, or already-used verification code",
+          },
+
+          "404": {
+            description: "User not found",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/auth/login": {
+      post: {
+        tags: ["Authentication"],
+        summary: "Login and receive JWT",
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/LoginRequest",
+              },
+            },
+          },
+        },
+
+        responses: {
+          "200": {
+            description:
+              "Login successful. Returns JWT and user data.",
+          },
+
+          "400": {
+            description: "Invalid request data",
+          },
+
+          "401": {
+            description: "Invalid email or password",
+          },
+
+          "403": {
+            description: "Account not verified",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/users/me": {
+      get: {
+        tags: ["Users"],
+        summary: "Get authenticated user",
+
+        security: [
+          {
+            bearerAuth: [],
+          },
+        ],
+
+        responses: {
+          "200": {
+            description: "Current user returned",
+          },
+
+          "401": {
+            description:
+              "Missing, invalid, or expired JWT",
+          },
+
+          "404": {
+            description: "User not found",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/transfers": {
+      post: {
+        tags: ["Transactions"],
+        summary: "Transfer money to another user",
+
+        security: [
+          {
+            bearerAuth: [],
+          },
+        ],
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/TransferRequest",
+              },
+            },
+          },
+        },
+
+        responses: {
+          "200": {
+            description:
+              "Transfer completed successfully",
+          },
+
+          "400": {
+            description:
+              "Invalid transfer, insufficient funds, or self-transfer",
+          },
+
+          "401": {
+            description: "Authentication required",
+          },
+
+          "404": {
+            description: "Recipient not found",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/transactions": {
+      get: {
+        tags: ["Transactions"],
+        summary:
+          "Get the authenticated user's recent transactions",
+
+        security: [
+          {
+            bearerAuth: [],
+          },
+        ],
+
+        responses: {
+          "200": {
+            description:
+              "Transaction history returned",
+          },
+
+          "401": {
+            description: "Authentication required",
+          },
+
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+  },
+};

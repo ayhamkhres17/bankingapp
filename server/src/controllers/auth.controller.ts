@@ -5,6 +5,7 @@ import User from "../models/User";
 import VerificationCode from "../models/VerificationCode";
 import { sendVerificationEmail } from "../services/email.service";
 import crypto from "crypto";
+import { generateToken } from "../utils/jwt";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -207,6 +208,91 @@ export const verifyEmail = async (
     });
   } catch (error) {
     console.error("Verification error:", error);
+
+    res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+const loginSchema = z.object({
+  email: z.string().email("Invalid email address"),
+
+  password: z
+    .string()
+    .min(1, "Password is required"),
+});
+
+export const login = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const validationResult = loginSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+      res.status(400).json({
+        message: "Validation failed",
+        errors: validationResult.error.flatten().fieldErrors,
+      });
+
+      return;
+    }
+
+    const { email, password } = validationResult.data;
+
+    const normalizedEmail = email.toLowerCase();
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!user) {
+      res.status(401).json({
+        message: "Invalid email or password",
+      });
+
+      return;
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.passwordHash
+    );
+
+    if (!isPasswordValid) {
+      res.status(401).json({
+        message: "Invalid email or password",
+      });
+
+      return;
+    }
+
+    if (!user.isVerified) {
+      res.status(403).json({
+        message: "Please verify your account before logging in",
+      });
+
+      return;
+    }
+
+    const token = generateToken(user._id.toString());
+
+    res.status(200).json({
+      message: "Login successful",
+
+      token,
+
+      user: {
+        id: user._id,
+        email: user.email,
+        phone: user.phone,
+        balance: user.balance,
+        isVerified: user.isVerified,
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
 
     res.status(500).json({
       message: "Internal server error",

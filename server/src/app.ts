@@ -3,6 +3,10 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import authRoutes from "./routes/auth.routes";
+import userRoutes from "./routes/user.routes";
+import transactionRoutes from "./routes/transaction.routes";
+import swaggerUi from "swagger-ui-express";
+import { swaggerDocument } from "./docs/swagger";
 
 const app = express();
 
@@ -18,5 +22,13 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api", transactionRoutes);
+
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument)
+);
 
 export default app;
