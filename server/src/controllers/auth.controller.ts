@@ -196,8 +196,13 @@ export const verifyEmail = async (
       userId: user._id,
     });
 
+    const token = generateToken(user._id.toString());
+
     res.status(200).json({
       message: "Account verified successfully",
+      
+      token,
+
       user: {
         id: user._id,
         email: user.email,
@@ -217,10 +222,7 @@ export const verifyEmail = async (
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
-
-  password: z
-    .string()
-    .min(1, "Password is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export const login = async (
@@ -235,7 +237,6 @@ export const login = async (
         message: "Validation failed",
         errors: validationResult.error.flatten().fieldErrors,
       });
-
       return;
     }
 
@@ -251,7 +252,6 @@ export const login = async (
       res.status(401).json({
         message: "Invalid email or password",
       });
-
       return;
     }
 
@@ -264,7 +264,6 @@ export const login = async (
       res.status(401).json({
         message: "Invalid email or password",
       });
-
       return;
     }
 
@@ -272,17 +271,16 @@ export const login = async (
       res.status(403).json({
         message: "Please verify your account before logging in",
       });
-
       return;
     }
 
-    const token = generateToken(user._id.toString());
+    const token = generateToken(
+      user._id.toString()
+    );
 
     res.status(200).json({
       message: "Login successful",
-
       token,
-
       user: {
         id: user._id,
         email: user.email,
