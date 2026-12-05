@@ -30,6 +30,7 @@ const callModel = async (state: typeof BankingState.State) => {
   const model = new ChatOpenAI({
     model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
     apiKey: process.env.OPENAI_API_KEY,
+    useResponsesApi: true,
   }).bindTools(tools);
   // Keep complete tool-call groups by retaining history from a human-message boundary.
   const messages = state.messages;
@@ -89,7 +90,7 @@ export async function runBankingAssistant(userId: string, message: string) {
       recursionLimit: 12,
     });
     const last = result.messages.at(-1);
-    return typeof last?.content === "string" ? last.content : JSON.stringify(last?.content ?? "");
+    return last?.text || "I could not generate a response. Please try again.";
   } finally {
     inFlight.delete(userId);
   }
