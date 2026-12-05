@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { z } from "zod";
+import { traceAssistant } from "../ai/tracing";
 
 import { runBankingAssistant } from "../ai/bankingAssistant.graph";
 
@@ -34,10 +35,8 @@ export const assistantChat = async (
   }
 
   try {
-    const reply = await runBankingAssistant(
-      req.userId,
-      parsed.data.message
-    );
+    const userId = req.userId;
+    const reply = await traceAssistant(() => runBankingAssistant(userId, parsed.data.message));
 
     return res.status(200).json({
       reply,

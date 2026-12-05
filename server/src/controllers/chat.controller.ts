@@ -45,7 +45,7 @@ export const chat = async (req: Request, res: Response) => {
     const client = getOpenAIClient();
 
     const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.6-luna",
+      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
 
       instructions: `
     You are NovaBank's customer service assistant.

@@ -10,7 +10,7 @@ export const swaggerDocument = {
 
   servers: [
     {
-      url: "http://localhost:5000",
+      url: "/",
       description: "Local development server",
     },
   ],
@@ -154,6 +154,21 @@ export const swaggerDocument = {
   },
 
   paths: {
+    "/api/chat": { post: {
+      summary: "General banking customer support", security: [{ bearerAuth: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["messages"], properties: { messages: { type: "array", items: { type: "object", properties: { role: { type: "string", enum: ["user", "assistant"] }, content: { type: "string" } } } } } } } } },
+      responses: { "200": { description: "Chat reply" }, "400": { description: "Invalid request" }, "401": { description: "Unauthorized" }, "502": { description: "AI unavailable" } }
+    } },
+    "/api/assistant": { post: {
+      summary: "Account-aware AI assistant", security: [{ bearerAuth: [] }],
+      requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["message"], properties: { message: { type: "string" } } } } } },
+      responses: { "200": { description: "Assistant reply" }, "400": { description: "Invalid request" }, "401": { description: "Unauthorized" }, "500": { description: "AI unavailable" } }
+    } },
+    "/api/transfers/{id}/video": { get: {
+      summary: "Get video call link for a transfer participant", security: [{ bearerAuth: [] }],
+      parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
+      responses: { "200": { description: "Video meeting URL" }, "401": { description: "Unauthorized" }, "404": { description: "Transfer not found" } }
+    } },
     "/api/health": {
       get: {
         tags: ["System"],

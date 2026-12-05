@@ -39,7 +39,7 @@ export default function AppHeader({
             <Typography
               variant="h5"
               color="primary"
-              fontWeight={800}
+              sx={{ fontWeight: 800 }}
             >
               NovaBank
             </Typography>

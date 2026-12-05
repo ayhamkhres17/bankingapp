@@ -105,8 +105,7 @@ export default function VerifyPage() {
       </Typography>
 
       <Typography
-        fontWeight={700}
-        sx={{ mb: 3 }}
+        sx={{ fontWeight: 700, mb: 3 }}
       >
         {email}
       </Typography>

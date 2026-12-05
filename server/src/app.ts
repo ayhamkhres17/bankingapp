@@ -1,4 +1,6 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
+import videoRoutes from "./realtime/video";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -13,7 +15,7 @@ import assistantRoutes from "./routes/assistant.routes";
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: (process.env.CLIENT_ORIGIN || "http://localhost:5173").split(",") }));
 app.use(express.json());
 app.use(morgan("dev"));
 
@@ -24,13 +26,15 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", rateLimit({ windowMs: 15 * 60_000, limit: 30 }), authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api", transactionRoutes);
-app.use("/api/chat", chatRoutes);
+app.use("/api", videoRoutes);
+const aiLimiter = rateLimit({ windowMs: 60_000, limit: 15 });
+app.use("/api/chat", aiLimiter, chatRoutes);
 app.use(
   "/api/assistant",
-  assistantRoutes
+  aiLimiter, assistantRoutes
 );
 app.use(
   "/api-docs",
