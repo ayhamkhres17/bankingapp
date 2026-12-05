@@ -28,6 +28,7 @@ import {
 import { useNavigate } from "react-router";
 
 import api from "../api/api";
+import { io } from "socket.io-client";
 import AppHeader from "../components/AppHeader";
 
 
@@ -62,12 +63,16 @@ export default function DashboardPage() {
   const [loading, setLoading] =
     useState(true);
 
+  const [notice, setNotice] = useState("");
   const [error, setError] =
     useState("");
 
 
   useEffect(() => {
+    let active = true;
+    let generation = 0;
     const loadDashboard = async () => {
+      const request = ++generation;
       try {
         const [
           userResponse,
@@ -77,6 +82,8 @@ export default function DashboardPage() {
           api.get("/api/transactions"),
         ]);
 
+        if (!active || request !== generation) return;
+        setError("");
         setUser(
           userResponse.data.user
         );
@@ -85,6 +92,7 @@ export default function DashboardPage() {
           transactionsResponse.data.transactions
         );
       } catch (error: any) {
+        if (!active || request !== generation) return;
         if (
           error.response?.status === 401
         ) {
@@ -101,13 +109,38 @@ export default function DashboardPage() {
             "Could not load dashboard"
         );
       } finally {
-        setLoading(false);
+        if (active && request === generation) setLoading(false);
       }
     };
 
     loadDashboard();
+    const socket = io(import.meta.env.VITE_API_URL || window.location.origin, {
+      auth: { token: localStorage.getItem("token") },
+    });
+    socket.on("connect", loadDashboard);
+    socket.on("transfer:completed", (event: { type: string }) => {
+      if (event.type === "received") setNotice("You received a new transfer.");
+      void loadDashboard();
+    });
+    return () => {
+      active = false;
+      socket.disconnect();
+    };
   }, [navigate]);
 
+
+  const openVideo = async (transferId: string) => {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) { setError("Allow popups to open the video call."); return; }
+    tab.opener = null;
+    try {
+      const response = await api.get(`/api/transfers/${transferId}/video`);
+      tab.location.href = response.data.url;
+    } catch {
+      tab.close();
+      setError("Could not open video call.");
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -168,6 +201,7 @@ export default function DashboardPage() {
         </Box>
 
 
+        {notice && <Alert severity="success" onClose={() => setNotice("")} sx={{ mb: 3 }}>{notice}</Alert>}
         {/* ERROR */}
         {error && (
           <Alert
@@ -224,11 +258,7 @@ export default function DashboardPage() {
                     xs: "column",
                     sm: "row",
                   }}
-                  justifyContent="space-between"
-                  alignItems={{
-                    xs: "flex-start",
-                    sm: "center",
-                  }}
+                  sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
                   spacing={3}
                 >
                   <Box>
@@ -286,9 +316,7 @@ export default function DashboardPage() {
             {/* TRANSACTIONS HEADER */}
             <Stack
               direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-              sx={{
+              sx={{ justifyContent: "space-between", alignItems: "center",
                 mb: 2,
               }}
             >
@@ -358,9 +386,7 @@ export default function DashboardPage() {
                       >
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          sx={{
+                          sx={{ justifyContent: "space-between", alignItems: "center",
                             p: 3,
                           }}
                         >
@@ -368,7 +394,7 @@ export default function DashboardPage() {
                           <Stack
                             direction="row"
                             spacing={2}
-                            alignItems="center"
+                            sx={{ alignItems: "center" }}
                           >
                             <Box
                               sx={{
@@ -397,7 +423,7 @@ export default function DashboardPage() {
 
                             <Box>
                               <Typography
-                                fontWeight={600}
+                                sx={{ fontWeight: 600 }}
                               >
                                 {
                                   transaction.counterpartyEmail
@@ -418,6 +444,7 @@ export default function DashboardPage() {
                                   transaction.createdAt
                                 ).toLocaleDateString()}
                               </Typography>
+                              <Button size="small" onClick={() => void openVideo(transaction.transferId)}>Video call</Button>
                             </Box>
                           </Stack>
 
@@ -436,7 +463,7 @@ export default function DashboardPage() {
 
                             ₪
                             {
-                              transaction.amount
+                              Math.abs(transaction.amount)
                             }
                           </Typography>
                         </Stack>

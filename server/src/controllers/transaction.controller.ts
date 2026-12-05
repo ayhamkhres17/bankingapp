@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import User from "../models/User";
 import Transaction from "../models/Transaction";
+import { notifyTransfer } from "../realtime/socket";
 
 const transferSchema = z.object({
   recipientEmail: z
@@ -68,6 +69,7 @@ export const transferMoney = async (
       recipientEmail.toLowerCase();
 
     let senderBalanceAfterTransfer = 0;
+    let recipientId = "";
 
     const transferId =
       new mongoose.Types.ObjectId();
@@ -179,8 +181,13 @@ export const transferMoney = async (
 
         senderBalanceAfterTransfer =
           updatedSender.balance;
+        recipientId = recipient._id.toString();
       }
     );
+
+    // Notify only after the transaction has committed.
+    notifyTransfer(req.userId, transferId.toString(), "sent");
+    notifyTransfer(recipientId, transferId.toString(), "received");
 
     res.status(200).json({
       message: "Transfer completed successfully",

@@ -44,7 +44,7 @@ export default function AuthLayout({
             <Typography
               variant="h4"
               color="primary"
-              fontWeight={800}
+              sx={{ fontWeight: 800 }}
             >
               NovaBank
             </Typography>
