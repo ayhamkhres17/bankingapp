@@ -9,6 +9,9 @@ import RegisterPage from "./pages/RegisterPage";
 import VerifyPage from "./pages/VerifyPage";
 import DashboardPage from "./pages/DashboardPage";
 import TransferPage from "./pages/TransferPage";
+import Chat from "./pages/Chat";
+import Assistant from "./pages/Assistant";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -16,7 +19,12 @@ function App() {
     <Routes>
       <Route
         path="/"
-        element={<Navigate to="/login" replace />}
+        element={
+          <Navigate
+            to="/login"
+            replace
+          />
+        }
       />
 
       <Route
@@ -48,6 +56,24 @@ function App() {
         element={
           <ProtectedRoute>
             <TransferPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute>
+            <Chat />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/assistant"
+        element={
+          <ProtectedRoute>
+            <Assistant />
           </ProtectedRoute>
         }
       />

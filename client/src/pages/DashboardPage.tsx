@@ -21,12 +21,15 @@ import {
   ArrowOutward,
   CallReceived,
   Send,
+  SmartToy,
+  SupportAgent,
 } from "@mui/icons-material";
 
 import { useNavigate } from "react-router";
 
 import api from "../api/api";
 import AppHeader from "../components/AppHeader";
+
 
 type User = {
   id: string;
@@ -36,6 +39,7 @@ type User = {
   isVerified: boolean;
 };
 
+
 type Transaction = {
   id: string;
   transferId: string;
@@ -44,6 +48,7 @@ type Transaction = {
   type: "sent" | "received";
   createdAt: string;
 };
+
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -60,6 +65,7 @@ export default function DashboardPage() {
   const [error, setError] =
     useState("");
 
+
   useEffect(() => {
     const loadDashboard = async () => {
       try {
@@ -71,11 +77,12 @@ export default function DashboardPage() {
           api.get("/api/transactions"),
         ]);
 
-        setUser(userResponse.data.user);
+        setUser(
+          userResponse.data.user
+        );
 
         setTransactions(
-          transactionsResponse.data
-            .transactions
+          transactionsResponse.data.transactions
         );
       } catch (error: any) {
         if (
@@ -101,10 +108,13 @@ export default function DashboardPage() {
     loadDashboard();
   }, [navigate]);
 
+
   const handleLogout = () => {
     localStorage.removeItem("token");
+
     navigate("/login");
   };
+
 
   if (loading) {
     return (
@@ -121,6 +131,7 @@ export default function DashboardPage() {
     );
   }
 
+
   return (
     <Box
       sx={{
@@ -134,10 +145,12 @@ export default function DashboardPage() {
         onLogout={handleLogout}
       />
 
+
       <Container
         maxWidth="lg"
         sx={{ py: 5 }}
       >
+        {/* PAGE HEADER */}
         <Box sx={{ mb: 4 }}>
           <Typography
             variant="h4"
@@ -154,6 +167,8 @@ export default function DashboardPage() {
           </Typography>
         </Box>
 
+
+        {/* ERROR */}
         {error && (
           <Alert
             severity="error"
@@ -163,225 +178,378 @@ export default function DashboardPage() {
           </Alert>
         )}
 
-        <Card
+
+        {/* MAIN DASHBOARD LAYOUT */}
+        <Box
           sx={{
-            mb: 5,
-            background:
-              "linear-gradient(135deg, #155EEF 0%, #004EEB 100%)",
-            color: "white",
+            display: "grid",
+
+            gridTemplateColumns: {
+              xs: "1fr",
+
+              md: "minmax(0, 1fr) 320px",
+            },
+
+            gap: 3,
+
+            alignItems: "start",
           }}
         >
-          <CardContent
-            sx={{
-              p: {
-                xs: 3,
-                sm: 5,
-              },
-            }}
-          >
-            <Stack
-              direction={{
-                xs: "column",
-                sm: "row",
+          {/* ========================= */}
+          {/* LEFT SIDE */}
+          {/* ========================= */}
+
+          <Box>
+            {/* BALANCE CARD */}
+            <Card
+              sx={{
+                mb: 5,
+
+                background:
+                  "linear-gradient(135deg, #155EEF 0%, #004EEB 100%)",
+
+                color: "white",
               }}
-              justifyContent="space-between"
-              alignItems={{
-                xs: "flex-start",
-                sm: "center",
-              }}
-              spacing={3}
             >
-              <Box>
-                <Typography
-                  sx={{
-                    opacity: 0.8,
-                    mb: 1,
-                  }}
-                >
-                  Available Balance
-                </Typography>
-
-                <Typography
-                  variant="h3"
-                >
-                  ₪
-                  {(
-                    user?.balance ?? 0
-                  ).toLocaleString()}
-                </Typography>
-              </Box>
-
-              <Button
-                variant="contained"
-                startIcon={
-                  <ArrowOutward />
-                }
-                onClick={() =>
-                  navigate("/transfer")
-                }
+              <CardContent
                 sx={{
-                  backgroundColor:
-                    "white",
-                  color: "primary.main",
-
-                  "&:hover": {
-                    backgroundColor:
-                      "#F2F4F7",
+                  p: {
+                    xs: 3,
+                    sm: 5,
                   },
                 }}
               >
-                Transfer Money
-              </Button>
-            </Stack>
-          </CardContent>
-        </Card>
+                <Stack
+                  direction={{
+                    xs: "column",
+                    sm: "row",
+                  }}
+                  justifyContent="space-between"
+                  alignItems={{
+                    xs: "flex-start",
+                    sm: "center",
+                  }}
+                  spacing={3}
+                >
+                  <Box>
+                    <Typography
+                      sx={{
+                        opacity: 0.8,
+                        mb: 1,
+                      }}
+                    >
+                      Available Balance
+                    </Typography>
 
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          sx={{ mb: 2 }}
-        >
-          <Typography variant="h5">
-            Recent Transactions
-          </Typography>
+                    <Typography
+                      variant="h3"
+                    >
+                      ₪
+                      {(
+                        user?.balance ??
+                        0
+                      ).toLocaleString()}
+                    </Typography>
+                  </Box>
 
-          <Chip
-            label={`${transactions.length} transactions`}
-            variant="outlined"
-          />
-        </Stack>
 
-        <Card>
-          {transactions.length === 0 ? (
-            <CardContent
+                  <Button
+                    variant="contained"
+                    startIcon={
+                      <ArrowOutward />
+                    }
+                    onClick={() =>
+                      navigate(
+                        "/transfer"
+                      )
+                    }
+                    sx={{
+                      backgroundColor:
+                        "white",
+
+                      color:
+                        "primary.main",
+
+                      "&:hover": {
+                        backgroundColor:
+                          "#F2F4F7",
+                      },
+                    }}
+                  >
+                    Transfer Money
+                  </Button>
+                </Stack>
+              </CardContent>
+            </Card>
+
+
+            {/* TRANSACTIONS HEADER */}
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
               sx={{
-                py: 6,
-                textAlign: "center",
+                mb: 2,
               }}
             >
+              <Typography
+                variant="h5"
+              >
+                Recent Transactions
+              </Typography>
+
+              <Chip
+                label={`${transactions.length} transactions`}
+                variant="outlined"
+              />
+            </Stack>
+
+
+           
+            {/* TRANSACTIONS */}
+            <Card
+              sx={{
+                  maxHeight: {
+                    xs: 360,
+                    md: 430,
+                  },
+
+                  overflowY: "auto",
+
+                  scrollbarWidth: "thin",
+                }}
+            >
+              {transactions.length === 0 ? (
+                <CardContent
+                  sx={{
+                    py: 6,
+                    textAlign: "center",
+                  }}
+                >
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                  >
+                    No transactions yet
+                  </Typography>
+
+                  <Typography
+                    color="text.secondary"
+                  >
+                    Your recent banking activity
+                    will appear here.
+                  </Typography>
+                </CardContent>
+              ) : (
+                transactions.map(
+                  (
+                    transaction,
+                    index
+                  ) => {
+                    const received =
+                      transaction.type ===
+                      "received";
+
+                    return (
+                      <Box
+                        key={
+                          transaction.id
+                        }
+                      >
+                        <Stack
+                          direction="row"
+                          justifyContent="space-between"
+                          alignItems="center"
+                          sx={{
+                            p: 3,
+                          }}
+                        >
+                          {/* LEFT PART */}
+                          <Stack
+                            direction="row"
+                            spacing={2}
+                            alignItems="center"
+                          >
+                            <Box
+                              sx={{
+                                width: 46,
+                                height: 46,
+                                borderRadius:
+                                  "50%",
+                                display: "flex",
+                                alignItems:
+                                  "center",
+                                justifyContent:
+                                  "center",
+
+                                backgroundColor:
+                                  received
+                                    ? "#ECFDF3"
+                                    : "#FFF4ED",
+                              }}
+                            >
+                              {received ? (
+                                <CallReceived />
+                              ) : (
+                                <Send />
+                              )}
+                            </Box>
+
+                            <Box>
+                              <Typography
+                                fontWeight={600}
+                              >
+                                {
+                                  transaction.counterpartyEmail
+                                }
+                              </Typography>
+
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                              >
+                                {received
+                                  ? "Received"
+                                  : "Sent"}
+
+                                {" · "}
+
+                                {new Date(
+                                  transaction.createdAt
+                                ).toLocaleDateString()}
+                              </Typography>
+                            </Box>
+                          </Stack>
+
+                          {/* AMOUNT */}
+                          <Typography
+                            variant="h6"
+                            color={
+                              received
+                                ? "success.main"
+                                : "text.primary"
+                            }
+                          >
+                            {received
+                              ? "+"
+                              : "-"}
+
+                            ₪
+                            {
+                              transaction.amount
+                            }
+                          </Typography>
+                        </Stack>
+
+                        {index <
+                          transactions.length -
+                            1 && (
+                          <Divider />
+                        )}
+                      </Box>
+                    );
+                  }
+                )
+              )}
+            </Card>
+          </Box>
+
+
+          {/* ========================= */}
+          {/* RIGHT SIDE */}
+          {/* ========================= */}
+
+          <Card
+            sx={{
+              position: {
+                md: "sticky",
+              },
+
+              top: {
+                md: 24,
+              },
+            }}
+          >
+            <CardContent>
               <Typography
                 variant="h6"
                 gutterBottom
               >
-                No transactions yet
+                Help & AI
               </Typography>
+
 
               <Typography
+                variant="body2"
                 color="text.secondary"
+                sx={{
+                  mb: 3,
+                }}
               >
-                Your recent banking
-                activity will appear here.
+                Get help with NovaBank
+                or ask questions about
+                your account.
               </Typography>
+
+
+              <Stack spacing={2}>
+                {/* AI BANKING ASSISTANT */}
+                <Button
+                  variant="contained"
+                  fullWidth
+                  startIcon={
+                    <SmartToy />
+                  }
+                  onClick={() =>
+                    navigate(
+                      "/assistant"
+                    )
+                  }
+                >
+                  AI Banking Assistant
+                </Button>
+
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  Ask about your balance,
+                  recent transactions,
+                  and transfers.
+                </Typography>
+
+
+                <Divider />
+
+
+                {/* CUSTOMER SERVICE */}
+                <Button
+                  variant="outlined"
+                  fullWidth
+                  startIcon={
+                    <SupportAgent />
+                  }
+                  onClick={() =>
+                    navigate("/chat")
+                  }
+                >
+                  Customer Service Chat
+                </Button>
+
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  Get general help using
+                  the NovaBank
+                  application.
+                </Typography>
+              </Stack>
             </CardContent>
-          ) : (
-            transactions.map(
-              (
-                transaction,
-                index
-              ) => {
-                const received =
-                  transaction.type ===
-                  "received";
-
-                return (
-                  <Box
-                    key={
-                      transaction.id
-                    }
-                  >
-                    <Stack
-                      direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                      sx={{ p: 3 }}
-                    >
-                      <Stack
-                        direction="row"
-                        spacing={2}
-                        alignItems="center"
-                      >
-                        <Box
-                          sx={{
-                            width: 46,
-                            height: 46,
-                            borderRadius:
-                              "50%",
-                            display:
-                              "flex",
-                            alignItems:
-                              "center",
-                            justifyContent:
-                              "center",
-                            backgroundColor:
-                              received
-                                ? "#ECFDF3"
-                                : "#FFF4ED",
-                          }}
-                        >
-                          {received ? (
-                            <CallReceived />
-                          ) : (
-                            <Send />
-                          )}
-                        </Box>
-
-                        <Box>
-                          <Typography
-                            fontWeight={
-                              600
-                            }
-                          >
-                            {
-                              transaction.counterpartyEmail
-                            }
-                          </Typography>
-
-                          <Typography
-                            variant="body2"
-                            color="text.secondary"
-                          >
-                            {received
-                              ? "Received"
-                              : "Sent"}
-                            {" · "}
-                            {new Date(
-                              transaction.createdAt
-                            ).toLocaleDateString()}
-                          </Typography>
-                        </Box>
-                      </Stack>
-
-                      <Typography
-                        variant="h6"
-                        color={
-                          received
-                            ? "success.main"
-                            : "text.primary"
-                        }
-                      >
-                        {transaction.amount >
-                        0
-                          ? "+"
-                          : ""}
-                        ₪
-                        {
-                          transaction.amount
-                        }
-                      </Typography>
-                    </Stack>
-
-                    {index <
-                      transactions.length -
-                        1 && (
-                      <Divider />
-                    )}
-                  </Box>
-                );
-              }
-            )
-          )}
-        </Card>
+          </Card>
+        </Box>
       </Container>
     </Box>
   );

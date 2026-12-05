@@ -1,0 +1,7 @@
+DEFINE DATA PARAMETER
+    1 #p_sender_email (A50)
+    1 #p_receiver_email (A50)
+    1 #p_amount (N8)
+    1 #p_rc (N2)
+    1 #p_message (A60)
+END-DEFINE
