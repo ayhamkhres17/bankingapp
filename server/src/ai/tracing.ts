@@ -1,17 +1,17 @@
-import { NodeSDK } from "@opentelemetry/sdk-node";
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { trace, SpanStatusCode } from "@opentelemetry/api";
 
-let sdk: NodeSDK | undefined;
+let sdk: NodeTracerProvider | undefined;
 export function initializeTracing() {
   if (!process.env.LANGFUSE_PUBLIC_KEY || !process.env.LANGFUSE_SECRET_KEY) return;
-  sdk = new NodeSDK({
+  sdk = new NodeTracerProvider({
     spanProcessors: [new LangfuseSpanProcessor({
       mask: () => "[redacted]",
       shouldExportSpan: ({ otelSpan }) => otelSpan.name === "banking-assistant",
     })],
   });
-  sdk.start();
+  sdk.register();
 }
 
 export async function traceAssistant<T>(fn: () => Promise<T>) {
