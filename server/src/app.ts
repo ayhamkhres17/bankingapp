@@ -1,3 +1,5 @@
+import { origins } from "./utils/jwt";
+import { protectWrites } from "./middleware/auth.middleware";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import videoRoutes from "./realtime/video";
@@ -15,7 +17,8 @@ import assistantRoutes from "./routes/assistant.routes";
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: (process.env.CLIENT_ORIGIN || "http://localhost:5173").split(",") }));
+app.use(cors({ origin: origins, credentials: true }));
+app.use("/api", protectWrites);
 app.use(express.json());
 app.use(morgan("dev"));
 
@@ -26,7 +29,9 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-app.use("/api/auth", rateLimit({ windowMs: 15 * 60_000, limit: 30 }), authRoutes);
+app.use(["/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/refresh"],
+  rateLimit({ windowMs: 15 * 60_000, limit: 30 }));
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api", transactionRoutes);
 app.use("/api", videoRoutes);
@@ -39,7 +44,7 @@ app.use(
 app.use(
   "/api-docs",
   swaggerUi.serve,
-  swaggerUi.setup(swaggerDocument)
+  swaggerUi.setup(swaggerDocument, { swaggerOptions: { requestInterceptor: function (req: any) { req.headers["X-NovaBank"] = "1"; return req; } } })
 );
 
 export default app;

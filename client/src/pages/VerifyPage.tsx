@@ -64,7 +64,7 @@ export default function VerifyPage() {
     setLoading(true);
 
     try {
-      const response = await api.post(
+      await api.post(
         "/api/auth/verify",
         {
           email,
@@ -72,10 +72,6 @@ export default function VerifyPage() {
         }
       );
 
-      localStorage.setItem(
-        "token",
-        response.data.token
-      );
 
       sessionStorage.removeItem(
         "verificationEmail"

@@ -36,10 +36,8 @@ export const swaggerDocument = {
 
   components: {
     securitySchemes: {
-      bearerAuth: {
-        type: "http",
-        scheme: "bearer",
-        bearerFormat: "JWT",
+      cookieAuth: {
+        type: "apiKey", in: "cookie", name: "nb_access",
       },
     },
 
@@ -154,18 +152,24 @@ export const swaggerDocument = {
   },
 
   paths: {
+    "/api/auth/session": { get: { tags: ["Authentication"], security: [{ cookieAuth: [] }],
+      responses: { "204": { description: "Active" }, "401": { description: "Access required" } } } },
+    "/api/auth/refresh": { post: { tags: ["Authentication"], summary: "Rotate nb_refresh cookie",
+      responses: { "204": { description: "Cookies renewed" }, "401": { description: "Login required" } } } },
+    "/api/auth/logout": { post: { tags: ["Authentication"],
+      responses: { "204": { description: "Session revoked" } } } },
     "/api/chat": { post: {
-      summary: "General banking customer support", security: [{ bearerAuth: [] }],
+      summary: "General banking customer support", security: [{ cookieAuth: [] }],
       requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["messages"], properties: { messages: { type: "array", items: { type: "object", properties: { role: { type: "string", enum: ["user", "assistant"] }, content: { type: "string" } } } } } } } } },
       responses: { "200": { description: "Chat reply" }, "400": { description: "Invalid request" }, "401": { description: "Unauthorized" }, "502": { description: "AI unavailable" } }
     } },
     "/api/assistant": { post: {
-      summary: "Account-aware AI assistant", security: [{ bearerAuth: [] }],
+      summary: "Account-aware AI assistant", security: [{ cookieAuth: [] }],
       requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["message"], properties: { message: { type: "string" } } } } } },
       responses: { "200": { description: "Assistant reply" }, "400": { description: "Invalid request" }, "401": { description: "Unauthorized" }, "500": { description: "AI unavailable" } }
     } },
     "/api/transfers/{id}/video": { get: {
-      summary: "Get video call link for a transfer participant", security: [{ bearerAuth: [] }],
+      summary: "Get video call link for a transfer participant", security: [{ cookieAuth: [] }],
       parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
       responses: { "200": { description: "Video meeting URL" }, "401": { description: "Unauthorized" }, "404": { description: "Transfer not found" } }
     } },
@@ -271,7 +275,7 @@ export const swaggerDocument = {
     "/api/auth/login": {
       post: {
         tags: ["Authentication"],
-        summary: "Login and receive JWT",
+        summary: "Login and set HttpOnly cookies",
 
         requestBody: {
           required: true,
@@ -287,7 +291,7 @@ export const swaggerDocument = {
         responses: {
           "200": {
             description:
-              "Login successful. Returns JWT and user data.",
+              "Login successful. Sets cookies and returns user data.",
           },
 
           "400": {
@@ -316,7 +320,7 @@ export const swaggerDocument = {
 
         security: [
           {
-            bearerAuth: [],
+            cookieAuth: [],
           },
         ],
 
@@ -348,7 +352,7 @@ export const swaggerDocument = {
 
         security: [
           {
-            bearerAuth: [],
+            cookieAuth: [],
           },
         ],
 
@@ -397,7 +401,7 @@ export const swaggerDocument = {
 
         security: [
           {
-            bearerAuth: [],
+            cookieAuth: [],
           },
         ],
 

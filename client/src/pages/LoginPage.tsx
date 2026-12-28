@@ -41,7 +41,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await api.post(
+      await api.post(
         "/api/auth/login",
         {
           email,
@@ -49,13 +49,6 @@ export default function LoginPage() {
         }
       );
 
-      const token =
-        response.data.token;
-
-      localStorage.setItem(
-        "token",
-        token
-      );
 
       navigate("/dashboard");
     } catch (error: any) {

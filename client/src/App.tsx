@@ -14,6 +14,9 @@ import Assistant from "./pages/Assistant";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+// Remove the legacy bearer credential during the cookie migration.
+localStorage.removeItem("token");
+
 function App() {
   return (
     <Routes>

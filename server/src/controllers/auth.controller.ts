@@ -5,7 +5,7 @@ import User from "../models/User";
 import VerificationCode from "../models/VerificationCode";
 import { sendVerificationEmail } from "../services/email.service";
 import crypto from "crypto";
-import { generateToken } from "../utils/jwt";
+import { startSession } from "../utils/jwt";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -196,12 +196,11 @@ export const verifyEmail = async (
       userId: user._id,
     });
 
-    const token = generateToken(user._id.toString());
+    await startSession(res, user._id.toString());
 
     res.status(200).json({
       message: "Account verified successfully",
       
-      token,
 
       user: {
         id: user._id,
@@ -274,13 +273,10 @@ export const login = async (
       return;
     }
 
-    const token = generateToken(
-      user._id.toString()
-    );
+    await startSession(res, user._id.toString());
 
     res.status(200).json({
       message: "Login successful",
-      token,
       user: {
         id: user._id,
         email: user.email,

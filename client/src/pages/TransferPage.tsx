@@ -18,7 +18,7 @@ import {
   Send,
 } from "@mui/icons-material";
 
-import api from "../api/api";
+import api, { logout } from "../api/api";
 import AppHeader from "../components/AppHeader";
 
 export default function TransferPage() {
@@ -40,8 +40,7 @@ export default function TransferPage() {
     useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    navigate("/login");
+    void logout().catch(error => setError(error.message));
   };
 
   const handleSubmit = async (
@@ -91,9 +90,6 @@ export default function TransferPage() {
       if (
         error.response?.status === 401
       ) {
-        localStorage.removeItem(
-          "token"
-        );
 
         navigate("/login");
         return;

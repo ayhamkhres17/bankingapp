@@ -4,20 +4,22 @@ const jwt = require("jsonwebtoken");
 const User = require("../dist/models/User").default;
 const { attachSockets, notifyTransfer } = require("../dist/realtime/socket");
 
+const { sessions } = require("../dist/repositories/sessions");
 const sender = "507f1f77bcf86cd799439011";
 const receiver = "507f1f77bcf86cd799439012";
 const stranger = "507f1f77bcf86cd799439013";
 let server, io, url;
 const clients = [];
-const token = id => jwt.sign({ userId: id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+const token = id => jwt.sign({ userId: id, sid: id, jti: "jti", iss: "novabank", aud: "access" }, process.env.JWT_SECRET, { expiresIn: "1h" });
 const event = (socket, name) => new Promise(resolve => socket.once(name, resolve));
 function client(auth) {
-  const socket = connect(url, { auth, autoConnect: false, reconnection: false, forceNew: true });
+  const socket = connect(url, { transports: ["websocket"], extraHeaders: { Origin: "http://localhost:5173", Cookie: "nb_access=" + (auth.token || "") }, autoConnect: false, reconnection: false, forceNew: true });
   clients.push(socket);
   return socket;
 }
 beforeAll(async () => {
   process.env.JWT_SECRET = "socket-test-secret";
+  jest.spyOn(sessions, "active").mockResolvedValue(true);
   jest.spyOn(User, "exists").mockResolvedValue({ _id: "verified" });
   server = createServer();
   io = attachSockets(server);

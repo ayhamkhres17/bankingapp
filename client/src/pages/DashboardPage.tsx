@@ -27,7 +27,7 @@ import {
 
 import { useNavigate } from "react-router";
 
-import api from "../api/api";
+import api, { logout } from "../api/api";
 import { io } from "socket.io-client";
 import AppHeader from "../components/AppHeader";
 
@@ -96,9 +96,6 @@ export default function DashboardPage() {
         if (
           error.response?.status === 401
         ) {
-          localStorage.removeItem(
-            "token"
-          );
 
           navigate("/login");
           return;
@@ -115,9 +112,27 @@ export default function DashboardPage() {
 
     loadDashboard();
     const socket = io(import.meta.env.VITE_API_URL || window.location.origin, {
-      auth: { token: localStorage.getItem("token") },
+      withCredentials: true,
+      transports: ["websocket"],
     });
-    socket.on("connect", loadDashboard);
+    let recovering = false;
+    const reconnect = async () => {
+      if (!active || recovering) return;
+      recovering = true;
+      try {
+        await api.get("/api/auth/session");
+        if (active) socket.connect();
+      } catch {
+        if (active) setError("Could not reconnect to notifications.");
+      }
+    };
+    socket.on("disconnect", reason => {
+      if (reason === "io server disconnect") void reconnect();
+    });
+    socket.on("connect_error", error => {
+      if (error.message === "Unauthorized") void reconnect();
+    });
+    socket.on("connect", () => { recovering = false; void loadDashboard(); });
     socket.on("transfer:completed", (event: { type: string }) => {
       if (event.type === "received") setNotice("You received a new transfer.");
       void loadDashboard();
@@ -143,9 +158,7 @@ export default function DashboardPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-
-    navigate("/login");
+    void logout().catch(error => setError(error.message));
   };
 
 
